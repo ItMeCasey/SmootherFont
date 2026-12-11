@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.itmecasey.smootherfont.mc.v1_21_1.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.itmecasey.smootherfont.mixin.SmootherFontMixinPlugin",
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

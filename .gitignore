@@ -1,0 +1,36 @@
+# Gradle and build output
+.gradle/
+build/
+out/
+run/
+versions/*/run/
+*.class
+*.log
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.project
+.classpath
+.settings/
+bin/
+.metadata/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+
+# Secrets and local config
+.env
+*.token
+local.properties
+
+# Client and server logs
+logs/

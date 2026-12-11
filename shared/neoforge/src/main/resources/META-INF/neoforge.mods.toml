@@ -1,0 +1,30 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "smootherfont"
+version = "${version}"
+displayName = "SmootherFont"
+logoFile = "assets/smootherfont/icon.png"
+authors = "Casey"
+description = '''Smooth-scaling TrueType/Oversampled font rendering with 8 custom font families.'''
+
+[[mixins]]
+config = "smootherfont.v1_21_1.mixins.json"
+
+[[mixins]]
+config = "smootherfont.v26_x.mixins.json"
+
+[[mixins]]
+config = "smootherfont.v26_2.mixins.json"
+
+[[mixins]]
+config = "smootherfont.v26_3.mixins.json"
+
+[[dependencies.smootherfont]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2),[26.1.2,26.4)"
+ordering = "NONE"
+side = "CLIENT"

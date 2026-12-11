@@ -1,0 +1,32 @@
+name: Feature request
+description: An idea for a new font family, rendering option, or config feature.
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      placeholder: Add a per-screen font scale or shadow opacity slider.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it help?
+      description: What you're trying to do in game, and how this improves readability or customization.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: What part of SmootherFont is it about?
+      options:
+        - Bundled font families
+        - Custom .ttf/.otf loading
+        - Scaling & smoothing quality
+        - Config screen & UI
+        - Mod compatibility
+        - Something else
+    validations:
+      required: true

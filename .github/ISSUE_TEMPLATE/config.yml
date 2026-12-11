@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: README & Install Guide
+    url: https://github.com/ItMeCasey/SmootherFont#readme
+    about: Supported Minecraft versions, loaders, bundled font families, and configuration guide.

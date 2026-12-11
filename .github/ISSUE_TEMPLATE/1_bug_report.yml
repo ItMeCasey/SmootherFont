@@ -1,0 +1,83 @@
+name: Bug report
+description: Something in SmootherFont doesn't work the way it should.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. If the game crashed, use **Crash report** instead.
+        If a specific font has alignment or missing-character issues, use **Font or rendering issue**.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected to see.
+      placeholder: Changing to Noto Serif in Options -> SmootherFont didn't update sign text until I restarted.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Options -> SmootherFont
+        2. Select a font family
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SmootherFont version
+      description: From the jar's file name or the mod list (e.g. 2026.12.1).
+    validations:
+      required: true
+  - type: dropdown
+    id: minecraft
+    attributes:
+      label: Minecraft version
+      options:
+        - 26.3
+        - 26.2
+        - 26.1.2
+        - 1.21.1
+    validations:
+      required: true
+  - type: dropdown
+    id: loader
+    attributes:
+      label: Loader
+      options:
+        - Fabric
+        - NeoForge
+        - Forge
+    validations:
+      required: true
+  - type: input
+    id: loader_version
+    attributes:
+      label: Loader version
+      placeholder: Fabric 0.20.1 / NeoForge 26.1.2.130 / Forge 64.1.6
+  - type: input
+    id: font_family
+    attributes:
+      label: Active font family
+      placeholder: Inter / Minecraft Smooth / Noto Serif / Custom .ttf
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods
+      description: Especially rendering/shader mods (Sodium, Iris, ImmediatelyFast, etc.). Leave empty if it happens with SmootherFont alone.
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots or video
+      description: Drag images or a short clip in here. A screenshot helps a lot.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        `logs/latest.log` from your Minecraft folder. For a long log, upload it to https://mclo.gs or a GitHub gist and paste the link.
+      render: text
