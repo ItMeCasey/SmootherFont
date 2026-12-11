@@ -34,7 +34,15 @@ public class SmootherGlyphProvider implements GlyphProvider {
     public SmootherGlyphProvider(SmootherFontRuntime runtime) {
         SmootherFontConfig cfg = runtime.getConfig();
         this.face = runtime.getRegularFace();
-        this.oversample = cfg.oversample;
+        int guiScale = 2;
+        try {
+            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc != null && mc.getWindow() != null) {
+                guiScale = (int) Math.max(1.0, mc.getWindow().getGuiScale());
+            }
+        } catch (Throwable ignored) {
+        }
+        this.oversample = Math.max(1.0f, Math.min(cfg.oversample, (float) guiScale));
         this.pixelHeight = BASE_FONT_SIZE * cfg.fontScale * this.oversample;
         this.verticalOffset = cfg.verticalOffset;
         this.ascentPx = this.face != null ? (this.face.getAscent(this.pixelHeight) / this.oversample) : 7.0f;
@@ -124,7 +132,11 @@ public class SmootherGlyphProvider implements GlyphProvider {
                         byte[] pixels = raster.pixels();
                         for (int py = 0; py < raster.height(); py++) {
                             for (int px = 0; px < raster.width(); px++) {
-                                image.setPixelLuminance(px, py, pixels[py * raster.width() + px]);
+                                int raw = pixels[py * raster.width() + px] & 0xFF;
+                                if (raw > 0 && raw < 255) {
+                                    raw = (int) Math.round(Math.pow(raw / 255.0, 0.78) * 255.0);
+                                }
+                                image.setPixelLuminance(px, py, (byte) raw);
                             }
                         }
                         // blur = true enables GL_LINEAR filtering for smooth scaling at any UI/world size

@@ -15,7 +15,7 @@ public abstract class FontTextureMixin extends AbstractTexture {
     @Inject(method = "<init>", at = @At("RETURN"))
     private void smootherfont$enableLinearFilter(CallbackInfo ci) {
         if (SmootherFontRuntime.isInitialized()) {
-            this.sampler = RenderSystem.getSamplerCache().getRepeat(FilterMode.LINEAR);
+            this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
         }
     }
 }

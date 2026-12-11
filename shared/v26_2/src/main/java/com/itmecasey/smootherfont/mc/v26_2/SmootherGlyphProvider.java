@@ -34,7 +34,15 @@ public class SmootherGlyphProvider implements GlyphProvider {
     public SmootherGlyphProvider(SmootherFontRuntime runtime) {
         SmootherFontConfig cfg = runtime.getConfig();
         this.face = runtime.getRegularFace();
-        this.oversample = cfg.oversample;
+        int guiScale = 2;
+        try {
+            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc != null && mc.getWindow() != null) {
+                guiScale = Math.max(1, mc.getWindow().getGuiScale());
+            }
+        } catch (Throwable ignored) {
+        }
+        this.oversample = Math.max(1.0f, Math.min(cfg.oversample, (float) guiScale));
         this.pixelHeight = BASE_FONT_SIZE * cfg.fontScale * this.oversample;
         this.verticalOffset = cfg.verticalOffset;
         this.ascentPx = this.face != null ? (this.face.getAscent(this.pixelHeight) / this.oversample) : 7.0f;
@@ -127,7 +135,11 @@ public class SmootherGlyphProvider implements GlyphProvider {
                         } else {
                             byte[] pixels = raster.pixels();
                             for (int i = 0; i < pixels.length; i++) {
-                                org.lwjgl.system.MemoryUtil.memPutByte(ptr + i, pixels[i]);
+                                int raw = pixels[i] & 0xFF;
+                                if (raw > 0 && raw < 255) {
+                                    raw = (int) Math.round(Math.pow(raw / 255.0, 0.78) * 255.0);
+                                }
+                                org.lwjgl.system.MemoryUtil.memPutByte(ptr + i, (byte) raw);
                             }
                         }
                         RenderSystem.getDevice().createCommandEncoder().writeToTexture(

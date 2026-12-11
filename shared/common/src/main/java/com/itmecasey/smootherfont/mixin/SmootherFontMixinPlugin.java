@@ -74,6 +74,9 @@ public class SmootherFontMixinPlugin implements IMixinConfigPlugin {
             return List.of("FontManagerMixin", "FontTextureMixin", "OptionsScreenMixin");
         }
         if (mixinPackage.contains(".v26_x.") && MC_VERSION.startsWith("26.1")) {
+            if (System.getProperty("smootherfont.captureDir") != null) {
+                return List.of("FontManagerMixin", "FontTextureMixin", "OptionsScreenMixin", "DevCaptureMixin");
+            }
             return List.of("FontManagerMixin", "FontTextureMixin", "OptionsScreenMixin");
         }
         return Collections.emptyList();

@@ -8,6 +8,11 @@ neoForge {
     runs {
         create("client") {
             client()
+            val capDir = System.getProperty("smootherfont.captureDir")
+            if (capDir != null) {
+                systemProperty("smootherfont.captureDir", capDir)
+            }
+            programArguments.addAll("--width", "1280", "--height", "720")
         }
     }
 
