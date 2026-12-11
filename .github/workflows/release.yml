@@ -19,8 +19,7 @@ on:
         default: false
 
 env:
-  # Set your CurseForge project ID here once created
-  CURSEFORGE_PROJECT: ${{ vars.CURSEFORGE_PROJECT || '' }}
+  CURSEFORGE_PROJECT: '1866831'
 
 permissions:
   contents: write

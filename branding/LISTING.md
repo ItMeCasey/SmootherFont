@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Project ID | *(set after creating the CurseForge project, then add `CURSEFORGE_PROJECT` repo variable)* |
+| Project ID | 1866831 |
 | Name | SmootherFont |
 | Slug | `smootherfont` |
 | Logo | `branding/icon/icon_512.png` (square, 512×512) |
