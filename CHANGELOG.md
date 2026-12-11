@@ -1,8 +1,15 @@
 # Changelog
 
 ## 2026.12.1
-- Initial release of **SmootherFont** (`com.itmecasey.smootherfont`).
-- Combined loader JARs for **Fabric**, **NeoForge**, and **Forge** supporting Minecraft **1.21.1**, **26.1.2**, **26.2**, and **26.3**.
-- 8 bundled open-license fonts: **Minecraft Smooth**, **Inter**, **Open Sans**, **Nunito**, **Noto Serif**, **EB Garamond**, **Roboto Slab**, and **JetBrains Mono**, plus custom `.ttf`/`.otf` discovery in `config/smootherfont/fonts/`.
-- High-DPI oversampled TrueType/SDF engine with linear texture filtering and automatic vanilla glyph fallback.
-- In-game configuration screen accessible from **Options → SmootherFont** with live reload.
+- Initial release of **SmootherFont** (`com.itmecasey.smootherfont`) with combined loader JARs for **Fabric**, **NeoForge**, and **Forge** supporting Minecraft **1.21.1**, **26.1.2**, **26.2**, and **26.3**.
+- Includes **8 bundled TrueType fonts**:
+  - **Minecraft Smooth** (smooth vector recreation of Minecraft's default font)
+  - **Inter** (clean UI sans-serif)
+  - **Roboto** (geometric sans-serif)
+  - **Open Sans** (humanist sans-serif)
+  - **Nunito** (rounded sans-serif)
+  - **Noto Serif** (classic serif)
+  - **Merriweather** (high-readability serif)
+  - **JetBrains Mono** (crisp monospace)
+- Smooth GUI-scale-matched glyph rasterization with `FilterMode.LINEAR` atlas sampling for crisp, non-chunky text at any scale.
+- In-game **SmootherFont Settings** screen for live font switching, scale, vertical offset, line spacing, shadow, and oversampling controls.
