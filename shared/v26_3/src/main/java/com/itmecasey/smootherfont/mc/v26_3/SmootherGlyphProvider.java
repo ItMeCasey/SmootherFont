@@ -143,7 +143,7 @@ public class SmootherGlyphProvider implements GlyphProvider {
                             }
                         }
                         RenderSystem.getDevice().createCommandEncoder().writeToTexture(
-                                texture, image, x, y, w, h
+                                texture, image, 0, 0, x, y
                         );
                     }
                 }

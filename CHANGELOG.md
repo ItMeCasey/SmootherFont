@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12.2
+
+- Fixed: the combined Fabric jar did not work on Minecraft 26.x. It now holds a separate build for each Minecraft version and Fabric picks the right one.
+- Fixed: crash at the title screen on 26.3 (and wrong glyph uploads on 26.2) on all loaders.
+
 ## 2026.12.1
 - Initial release of **SmootherFont** (`com.itmecasey.smootherfont`) with combined loader JARs for **Fabric**, **NeoForge**, and **Forge** supporting Minecraft **1.21.1**, **26.1.2**, **26.2**, and **26.3**.
 - Includes **8 bundled TrueType fonts**:
