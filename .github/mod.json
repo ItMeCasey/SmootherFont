@@ -1,0 +1,17 @@
+{
+  "id": "smootherfont",
+  "name": "SmootherFont",
+  "curseforge": {
+    "project_id": 1866831
+  },
+  "single": {
+    "java": [
+      25,
+      21
+    ],
+    "tasks": [
+      ":core:test",
+      "buildReleaseJars"
+    ]
+  }
+}
