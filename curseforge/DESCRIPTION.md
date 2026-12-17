@@ -1,5 +1,7 @@
 ![SmootherFont](https://raw.githubusercontent.com/ItMeCasey/SmootherFont/main/branding/banners/banner.png)
 
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/5yVZMNKFp6)
+
 **Smooth-scaling TrueType fonts for Minecraft — 8 curated font families with live in-game switching.**
 
 SmootherFont replaces Minecraft's pixelated bitmap text across menus, chat, tooltips, books, signs, nametags, and modded UIs with crisp, high-DPI oversampled typography that scales cleanly at any GUI scale. Each mod loader ships as a **single combined `.jar`** supporting **1.21.1, 26.1.2, 26.2, and 26.3**.
