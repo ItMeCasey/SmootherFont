@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: No GitHub account? Report on Discord
+    url: https://discord.gg/5yVZMNKFp6
+    about: Post it in the mod's Discord channels instead.
   - name: README & Install Guide
     url: https://github.com/ItMeCasey/SmootherFont#readme
     about: Supported Minecraft versions, loaders, bundled font families, and configuration guide.

@@ -1,5 +1,7 @@
 ![SmootherFont Banner](branding/banners/banner.png)
 
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/5yVZMNKFp6)
+
 # SmootherFont
 
 Smooth-scaling TrueType font rendering for Minecraft (**Fabric**, **NeoForge**, and **Forge**) across **1.21.1**, **26.1.2**, **26.2**, and **26.3** — packaged as **one combined `.jar` per mod loader**.
