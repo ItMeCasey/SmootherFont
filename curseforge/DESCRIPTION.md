@@ -1,48 +1,29 @@
-![SmootherFont](https://raw.githubusercontent.com/ItMeCasey/SmootherFont/main/branding/banners/banner.png)
+![Smoother Font](https://raw.githubusercontent.com/ItMeCasey/SmootherFont/main/branding/banners/banner.png)
 
-[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/5yVZMNKFp6)
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/5yVZMNKFp6) [![Wiki](https://img.shields.io/badge/Wiki-Read-2ea44f)](https://itmecasey.com/wiki/smootherfont/) [![GitHub](https://img.shields.io/badge/GitHub-Source-181717?logo=github&logoColor=white)](https://github.com/ItMeCasey/SmootherFont)
 
-**Smooth-scaling TrueType fonts for Minecraft — 8 curated font families with live in-game switching.**
+**Replace Minecraft's pixel text with crisp fonts that scale cleanly, and switch between them in game.**
 
-SmootherFont replaces Minecraft's pixelated bitmap text across menus, chat, tooltips, books, signs, nametags, and modded UIs with crisp, high-DPI oversampled typography that scales cleanly at any GUI scale. Each mod loader ships as a **single combined `.jar`** supporting **1.21.1, 26.1.2, 26.2, and 26.3**.
+Menus, chat, tooltips, books, signs and name tags in a font that stays sharp at any GUI scale.
 
 ![Features](https://raw.githubusercontent.com/ItMeCasey/SmootherFont/main/branding/banners/h_features.png)
 
-- **Smooth Scaling at Any Size:** Uses LWJGL's `STBTruetype` with high-DPI oversampling (`2x`–`8x`) and hardware bilinear filtering (`FilterMode.LINEAR` / `GL_LINEAR`) so curves and diagonals stay sharp on 2D UIs and 3D world signs/nametags alike.
-- **Global Text Replacement:** Replaces `minecraft:default`, `minecraft:uniform`, and optionally `minecraft:alt` (enchanting table runes) across vanilla and modded screens.
-- **Automatic Vanilla Fallback:** Missing glyphs (CJK characters, emoji, keybind badges, or resource-pack custom icons) seamlessly fall back to Minecraft's built-in font providers — never `□` tofu boxes.
-- **Live Hot-Swapping:** Open **Options → SmootherFont** (top-right button) to preview and switch fonts, scale (`0.75x`–`1.50x`), vertical offset, and smoothness without restarting the game.
-- **Bring Your Own Fonts:** Drop any `.ttf` or `.otf` file into `.minecraft/config/smootherfont/fonts/` and select it directly in-game.
+- **Eight fonts included,** from a smooth take on the classic pixel font to serif and monospace.
+- **Bring your own** `.ttf` or `.otf`.
+- **Live switching** with scale, offset and smoothness, no restart.
+- **Automatic fallback** to the normal font for characters a font doesn't have.
 
-![Font Families](https://raw.githubusercontent.com/ItMeCasey/SmootherFont/main/branding/banners/h_fonts.png)
+## Compatibility
 
-| Font Family | Category | Style & Use |
-|---|---|---|
-| **Minecraft Smooth** | Sans-Serif | Smooth vector recreation of Minecraft's classic pixel font |
-| **Inter** | Sans-Serif | Clean neo-grotesque UI font (default) |
-| **Open Sans** | Sans-Serif | Warm, classic humanist sans-serif |
-| **Nunito** | Rounded Sans | Soft, friendly rounded terminals |
-| **Noto Serif** | Serif | Crisp, balanced serif for books, lore, and RPG UIs |
-| **EB Garamond** | Serif | Classical literary/fantasy serif |
-| **Roboto Slab** | Slab Serif | Sturdy geometric slab-serif |
-| **JetBrains Mono** | Monospace | Aligned monospace for F3 debug, coordinates, and numbers |
+- Modded screens
+- Resource pack icons and symbols
 
-![Configuration](https://raw.githubusercontent.com/ItMeCasey/SmootherFont/main/branding/banners/h_config.png)
+## FAQ
 
-- Click **Options → SmootherFont** from the Title Screen or Pause Menu.
-- Choose any of the 8 bundled fonts (or your own custom `.ttf`/`.otf` fonts), adjust **Font Scale**, **Vertical Offset**, and **Smoothness (Oversample)**, and click **Apply & Save** for an instant live reload.
-- Settings are stored in `config/smootherfont.json`.
+**Does it need to be on the server?** No. It's client side only.
 
-![Install & Versions](https://raw.githubusercontent.com/ItMeCasey/SmootherFont/main/branding/banners/h_install.png)
+**Can I use it in my modpack?** Yes.
 
-| Loader | Supported Minecraft Versions | File |
-|---|---|---|
-| **Fabric** | 1.21.1, 26.1.2, 26.2, 26.3 | `SmootherFont-fabric-1.21.1-26.3-<version>.jar` |
-| **NeoForge** | 1.21.1, 26.1.2, 26.2, 26.3 | `SmootherFont-neoforge-1.21.1-26.3-<version>.jar` |
-| **Forge** | 1.21.1, 26.1.2, 26.2, 26.3 | `SmootherFont-forge-1.21.1-26.3-<version>.jar` |
+## More ItMeCasey mods
 
-**Client-side only** — drop the combined `.jar` for your mod loader into `.minecraft/mods/`. No server installation required.
-
-**Can I use it in my modpack?** Yes, it is MIT licensed.
-
-Source and issues on [GitHub](https://github.com/ItMeCasey/SmootherFont).
+<a href="https://www.curseforge.com/minecraft/mc-mods/smwti"><img src="https://raw.githubusercontent.com/ItMeCasey/SMWTI/main/branding/thumbnail/thumbnail.png" alt="Show Me What This Is (SMWTI)" width="230"></a>&nbsp;&nbsp;&nbsp;<a href="https://www.curseforge.com/minecraft/mc-mods/bei"><img src="https://raw.githubusercontent.com/ItMeCasey/BEI/main/branding/thumbnail/thumbnail.png" alt="Barely Enough Items (BEI)" width="230"></a>&nbsp;&nbsp;&nbsp;<a href="https://www.curseforge.com/minecraft/mc-mods/orangepeel"><img src="https://raw.githubusercontent.com/ItMeCasey/OrangePeel/main/branding/thumbnail/thumbnail.png" alt="OrangePeel" width="230"></a>

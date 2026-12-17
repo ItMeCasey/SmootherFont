@@ -1,0 +1,31 @@
+folder: SmootherFont
+name: Smoother Font
+discord: https://discord.gg/5yVZMNKFp6
+summary: Replace Minecraft's pixel text with crisp fonts that scale cleanly, and switch between them in game.
+intro: Menus, chat, tooltips, books, signs and name tags in a font that stays sharp at any GUI scale.
+sections:
+- header: features
+  title: Features
+  text: '- **Eight fonts included,** from a smooth take on the classic pixel font to serif and monospace.
+
+    - **Bring your own** `.ttf` or `.otf`.
+
+    - **Live switching** with scale, offset and smoothness, no restart.
+
+    - **Automatic fallback** to the normal font for characters a font doesn''t have.'
+- header: compat
+  title: Compatibility
+  text: '- Modded screens
+
+    - Resource pack icons and symbols'
+faq:
+- - Does it need to be on the server?
+  - No. It's client side only.
+- - Can I use it in my modpack?
+  - Yes.
+series: ItMeCasey
+related:
+- SMWTI
+- BEI
+- OrangePeel
+wiki: https://itmecasey.com/wiki/smootherfont/
