@@ -28,6 +28,7 @@ public class SmootherGlyphProvider implements GlyphProvider {
     private final float oversample;
     private final float verticalOffset;
     private final float ascentPx;
+    private final float boldOffset;
     private final Int2ObjectMap<GlyphInfo> glyphCache = new Int2ObjectOpenHashMap<>();
     private final IntSet supportedGlyphs = new IntOpenHashSet();
 
@@ -46,6 +47,7 @@ public class SmootherGlyphProvider implements GlyphProvider {
         this.pixelHeight = BASE_FONT_SIZE * cfg.fontScale * this.oversample;
         this.verticalOffset = cfg.verticalOffset;
         this.ascentPx = this.face != null ? (this.face.getAscent(this.pixelHeight) / this.oversample) : 7.0f;
+        this.boldOffset = this.face != null ? this.face.estimateBoldOffset(BASE_FONT_SIZE * cfg.fontScale) : 0.5f;
 
         if (this.face != null) {
             for (int cp = 32; cp < 0x2500; cp++) {
@@ -77,10 +79,21 @@ public class SmootherGlyphProvider implements GlyphProvider {
 
         float advance = Math.max(1.0f, raster.advanceWidth() / oversample);
         if (raster.width() <= 0 || raster.height() <= 0) {
-            return (GlyphInfo.SpaceGlyphInfo) () -> advance;
+            final float spaceBoldOffset = boldOffset;
+            return new GlyphInfo.SpaceGlyphInfo() {
+                @Override
+                public float getAdvance() {
+                    return advance;
+                }
+
+                @Override
+                public float getBoldOffset() {
+                    return spaceBoldOffset;
+                }
+            };
         }
 
-        return new SmootherGlyph(raster, advance, oversample, ascentPx, verticalOffset);
+        return new SmootherGlyph(raster, advance, oversample, ascentPx, verticalOffset, boldOffset);
     }
 
     @Override
@@ -99,13 +112,15 @@ public class SmootherGlyphProvider implements GlyphProvider {
         private final float oversample;
         private final float ascent;
         private final float verticalOffset;
+        private final float boldOffset;
 
-        SmootherGlyph(TrueTypeFontFace.RasterizedGlyph raster, float advance, float oversample, float ascent, float verticalOffset) {
+        SmootherGlyph(TrueTypeFontFace.RasterizedGlyph raster, float advance, float oversample, float ascent, float verticalOffset, float boldOffset) {
             this.raster = raster;
             this.advance = advance;
             this.oversample = oversample;
             this.ascent = ascent;
             this.verticalOffset = verticalOffset;
+            this.boldOffset = boldOffset;
         }
 
         @Override
@@ -114,39 +129,52 @@ public class SmootherGlyphProvider implements GlyphProvider {
         }
 
         @Override
+        public float getBoldOffset() {
+            return boldOffset;
+        }
+
+        @Override
         public BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> baker) {
+            final int pad = 1;
+            final int rw = raster.width();
+            final int rh = raster.height();
+            final int pw = rw + pad * 2;
+            final int ph = rh + pad * 2;
+
             return baker.apply(new SheetGlyphInfo() {
                 @Override
                 public int getPixelWidth() {
-                    return raster.width();
+                    return pw;
                 }
 
                 @Override
                 public int getPixelHeight() {
-                    return raster.height();
+                    return ph;
                 }
 
                 @Override
                 public void upload(int x, int y) {
-                    try (NativeImage image = new NativeImage(NativeImage.Format.LUMINANCE, raster.width(), raster.height(), false)) {
+                    try (NativeImage image = new NativeImage(NativeImage.Format.RGBA, pw, ph, false)) {
+                        for (int py = 0; py < ph; py++) {
+                            for (int px = 0; px < pw; px++) {
+                                image.setPixelRGBA(px, py, 0x00FFFFFF);
+                            }
+                        }
                         byte[] pixels = raster.pixels();
-                        for (int py = 0; py < raster.height(); py++) {
-                            for (int px = 0; px < raster.width(); px++) {
-                                int raw = pixels[py * raster.width() + px] & 0xFF;
-                                if (raw > 0 && raw < 255) {
-                                    raw = (int) Math.round(Math.pow(raw / 255.0, 0.78) * 255.0);
-                                }
-                                image.setPixelLuminance(px, py, (byte) raw);
+                        for (int gy = 0; gy < rh; gy++) {
+                            for (int gx = 0; gx < rw; gx++) {
+                                int alpha = pixels[gy * rw + gx] & 0xFF;
+                                image.setPixelRGBA(gx + pad, gy + pad, (alpha << 24) | 0x00FFFFFF);
                             }
                         }
                         // blur = true enables GL_LINEAR filtering for smooth scaling at any UI/world size
-                        image.upload(0, x, y, 0, 0, raster.width(), raster.height(), true, false, false, false);
+                        image.upload(0, x, y, 0, 0, pw, ph, true, false, false, false);
                     }
                 }
 
                 @Override
                 public boolean isColored() {
-                    return false;
+                    return true;
                 }
 
                 @Override
@@ -156,12 +184,12 @@ public class SmootherGlyphProvider implements GlyphProvider {
 
                 @Override
                 public float getBearingLeft() {
-                    return raster.xOffset() / oversample;
+                    return (raster.xOffset() - pad) / oversample;
                 }
 
                 @Override
                 public float getBearingTop() {
-                    return -(raster.yOffset() / oversample) + verticalOffset;
+                    return (-(raster.yOffset() - pad) / oversample) + verticalOffset;
                 }
             });
         }

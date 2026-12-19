@@ -28,6 +28,7 @@ public class SmootherGlyphProvider implements GlyphProvider {
     private final float oversample;
     private final float verticalOffset;
     private final float ascentPx;
+    private final float boldOffset;
     private final Int2ObjectMap<UnbakedGlyph> glyphCache = new Int2ObjectOpenHashMap<>();
     private final IntSet supportedGlyphs = new IntOpenHashSet();
 
@@ -47,6 +48,7 @@ public class SmootherGlyphProvider implements GlyphProvider {
         this.pixelHeight = BASE_FONT_SIZE * cfg.fontScale * this.oversample;
         this.verticalOffset = cfg.verticalOffset;
         this.ascentPx = this.face != null ? (this.face.getAscent(this.pixelHeight) / this.oversample) : 7.0f;
+        this.boldOffset = this.face != null ? this.face.estimateBoldOffset(BASE_FONT_SIZE * cfg.fontScale) : 0.5f;
 
         if (this.face != null) {
             for (int cp = 32; cp < 0x2500; cp++) {
@@ -77,7 +79,7 @@ public class SmootherGlyphProvider implements GlyphProvider {
         );
 
         float advance = Math.max(1.0f, raster.advanceWidth() / oversample);
-        return new SmootherUnbakedGlyph(raster, advance, oversample, ascentPx, verticalOffset);
+        return new SmootherUnbakedGlyph(raster, advance, oversample, ascentPx, verticalOffset, boldOffset);
     }
 
     @Override
@@ -97,9 +99,19 @@ public class SmootherGlyphProvider implements GlyphProvider {
         private final float ascent;
         private final float verticalOffset;
 
-        SmootherUnbakedGlyph(TrueTypeFontFace.RasterizedGlyph raster, float advance, float oversample, float ascent, float verticalOffset) {
+        SmootherUnbakedGlyph(TrueTypeFontFace.RasterizedGlyph raster, float advance, float oversample, float ascent, float verticalOffset, float boldOffset) {
             this.raster = raster;
-            this.info = GlyphInfo.simple(advance);
+            this.info = new GlyphInfo() {
+                @Override
+                public float getAdvance() {
+                    return advance;
+                }
+
+                @Override
+                public float getBoldOffset() {
+                    return boldOffset;
+                }
+            };
             this.oversample = oversample;
             this.ascent = ascent;
             this.verticalOffset = verticalOffset;
@@ -112,46 +124,55 @@ public class SmootherGlyphProvider implements GlyphProvider {
 
         @Override
         public BakedGlyph bake(UnbakedGlyph.Stitcher stitcher) {
-            final int w = Math.max(1, raster.width());
-            final int h = Math.max(1, raster.height());
             final boolean isEmpty = raster.width() <= 0 || raster.height() <= 0;
+            final int pad = isEmpty ? 0 : 1;
+            final int rw = raster.width();
+            final int rh = raster.height();
+            final int pw = isEmpty ? 1 : rw + pad * 2;
+            final int ph = isEmpty ? 1 : rh + pad * 2;
 
             return stitcher.stitch(info, new GlyphBitmap() {
                 @Override
                 public int getPixelWidth() {
-                    return w;
+                    return pw;
                 }
 
                 @Override
                 public int getPixelHeight() {
-                    return h;
+                    return ph;
                 }
 
                 @Override
                 public void upload(int x, int y, GpuTexture texture) {
-                    try (NativeImage image = new NativeImage(NativeImage.Format.LUMINANCE, w, h, false)) {
+                    try (NativeImage image = new NativeImage(NativeImage.Format.RGBA, pw, ph, false)) {
                         long ptr = image.getPointer();
-                        if (isEmpty) {
-                            org.lwjgl.system.MemoryUtil.memPutByte(ptr, (byte) 0);
-                        } else {
+                        int totalPixels = pw * ph;
+                        for (int i = 0; i < totalPixels; i++) {
+                            long off = ptr + (i * 4L);
+                            org.lwjgl.system.MemoryUtil.memPutByte(off, (byte) 0xFF);
+                            org.lwjgl.system.MemoryUtil.memPutByte(off + 1, (byte) 0xFF);
+                            org.lwjgl.system.MemoryUtil.memPutByte(off + 2, (byte) 0xFF);
+                            org.lwjgl.system.MemoryUtil.memPutByte(off + 3, (byte) 0);
+                        }
+                        if (!isEmpty) {
                             byte[] pixels = raster.pixels();
-                            for (int i = 0; i < pixels.length; i++) {
-                                int raw = pixels[i] & 0xFF;
-                                if (raw > 0 && raw < 255) {
-                                    raw = (int) Math.round(Math.pow(raw / 255.0, 0.78) * 255.0);
+                            for (int gy = 0; gy < rh; gy++) {
+                                for (int gx = 0; gx < rw; gx++) {
+                                    int alpha = pixels[gy * rw + gx] & 0xFF;
+                                    long off = ptr + (((gy + pad) * pw + (gx + pad)) * 4L);
+                                    org.lwjgl.system.MemoryUtil.memPutByte(off + 3, (byte) alpha);
                                 }
-                                org.lwjgl.system.MemoryUtil.memPutByte(ptr + i, (byte) raw);
                             }
                         }
                         RenderSystem.getDevice().createCommandEncoder().writeToTexture(
-                                texture, image, 0, 0, x, y, w, h, 0, 0
+                                texture, image, 0, 0, x, y, pw, ph, 0, 0
                         );
                     }
                 }
 
                 @Override
                 public boolean isColored() {
-                    return false;
+                    return true;
                 }
 
                 @Override
@@ -161,12 +182,12 @@ public class SmootherGlyphProvider implements GlyphProvider {
 
                 @Override
                 public float getBearingLeft() {
-                    return isEmpty ? 0.0f : (raster.xOffset() / oversample);
+                    return isEmpty ? 0.0f : ((raster.xOffset() - pad) / oversample);
                 }
 
                 @Override
                 public float getBearingTop() {
-                    return isEmpty ? 0.0f : (-(raster.yOffset() / oversample) + verticalOffset);
+                    return isEmpty ? 0.0f : ((-(raster.yOffset() - pad) / oversample) + verticalOffset);
                 }
             });
         }

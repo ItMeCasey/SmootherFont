@@ -60,12 +60,26 @@ class CoreEngineTest {
         cfg.verticalOffset = -10.0f; // Out of bounds
         cfg.save(tempDir);
 
-        assertTrue(Files.exists(tempDir.resolve("smootherfont.json")));
+        assertTrue(Files.exists(tempDir.resolve("smootherfont").resolve("smootherfont-client.json")));
 
         SmootherFontConfig loaded = SmootherFontConfig.load(tempDir);
         assertEquals("noto_serif", loaded.activeFontId);
         assertEquals(1.50f, loaded.fontScale, 0.001f);
         assertEquals(-2.0f, loaded.verticalOffset, 0.001f);
+    }
+
+    @Test
+    void legacyConfigMigratesIntoSubfolder(@TempDir Path tempDir) throws Exception {
+        Path legacy = tempDir.resolve("smootherfont.json");
+        Files.writeString(legacy, "{\"activeFontId\":\"jetbrains_mono\",\"fontScale\":1.25,\"replaceAlt\":true}");
+
+        SmootherFontConfig loaded = SmootherFontConfig.load(tempDir);
+        assertEquals("jetbrains_mono", loaded.activeFontId);
+        assertEquals(1.25f, loaded.fontScale, 0.001f);
+        assertTrue(loaded.replaceAlt);
+        assertTrue(Files.exists(tempDir.resolve("smootherfont").resolve("smootherfont-client.json")));
+        assertTrue(Files.exists(tempDir.resolve("smootherfont.json.migrated")));
+        assertFalse(Files.exists(legacy));
     }
 
     @Test
@@ -82,5 +96,39 @@ class CoreEngineTest {
         assertNotNull(custom);
         assertEquals(FontFamily.Category.CUSTOM, custom.getCategory());
         assertFalse(custom.isBundled());
+    }
+
+    @Test
+    void minecraftSmoothIsProportionalAndBaselineAligned() throws Exception {
+        FontRegistry registry = new FontRegistry();
+        FontFamily mcSmooth = registry.getFont("minecraft_smooth");
+        assertNotNull(mcSmooth);
+        try (TrueTypeFontFace face = TrueTypeFontFace.fromResource(mcSmooth.getRegularResource())) {
+            float advI = face.getAdvanceWidth('I', 32.0f);
+            float advO = face.getAdvanceWidth('O', 32.0f);
+            float advSpace = face.getAdvanceWidth(' ', 32.0f);
+            assertTrue(advI < advO, "Expected 'I' advance (" + advI + ") < 'O' advance (" + advO + ")");
+            assertTrue(advSpace < advO, "Expected space advance (" + advSpace + ") < 'O' advance (" + advO + ")");
+
+            TrueTypeFontFace.RasterizedGlyph glyphO = face.rasterizeGlyph(
+                    'O', 10.5f * 4.0f, false, 0, (byte) 0, 0.0f
+            );
+            assertTrue(glyphO.width() > 0 && glyphO.height() > 0, "'O' glyph should not be empty");
+            float topOffset = -(glyphO.yOffset() / 4.0f);
+            assertTrue(topOffset >= 6.0f && topOffset <= 7.8f,
+                    "Expected 'O' top offset between 6.0 and 7.8 GUI px, got " + topOffset);
+        }
+    }
+
+    @Test
+    void boldOffsetPreventsHollowStrokesForAllBundledFonts() throws Exception {
+        FontRegistry registry = new FontRegistry();
+        for (FontFamily family : registry.getAllFonts()) {
+            try (TrueTypeFontFace face = TrueTypeFontFace.fromResource(family.getRegularResource())) {
+                float boldOffset = face.estimateBoldOffset(10.5f);
+                assertTrue(boldOffset >= 0.25f && boldOffset <= 0.65f,
+                        "Expected boldOffset in [0.25, 0.65] for " + family.getId() + ", got " + boldOffset);
+            }
+        }
     }
 }

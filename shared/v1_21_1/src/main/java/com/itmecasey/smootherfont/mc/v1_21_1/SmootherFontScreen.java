@@ -138,9 +138,12 @@ public class SmootherFontScreen extends Screen {
 
         int previewY = this.height - 50;
         graphics.fill(this.width / 2 - 195, previewY - 6, this.width / 2 + 195, previewY + 18, 0x66000000);
+        Component preview = Component.literal("Preview: ")
+                .append(Component.literal("Bold Text").withStyle(ChatFormatting.BOLD))
+                .append(Component.literal(" | The quick brown fox 0123456789"));
         graphics.drawCenteredString(
                 this.font,
-                "Preview: The quick brown fox jumps over the lazy dog 0123456789",
+                preview,
                 this.width / 2,
                 previewY + 2,
                 0xFFFFFFFF

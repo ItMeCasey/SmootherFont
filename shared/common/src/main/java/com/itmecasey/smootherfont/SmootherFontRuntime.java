@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.nio.file.Path;
+import java.util.function.Consumer;
 
 /**
  * Shared client runtime holding the active configuration, font registry, and loaded TrueType faces.
@@ -20,6 +21,7 @@ public final class SmootherFontRuntime {
 
     private final Path configDir;
     private final FontRegistry registry;
+    private final Consumer<SmootherFontConfig> configSaver;
     private SmootherFontConfig config;
 
     private TrueTypeFontFace regularFace;
@@ -29,17 +31,27 @@ public final class SmootherFontRuntime {
 
     private Runnable reloadListener;
 
-    private SmootherFontRuntime(Path configDir) {
+    private SmootherFontRuntime(Path configDir, Consumer<SmootherFontConfig> configSaver) {
         this.configDir = configDir;
         this.registry = new FontRegistry();
         this.registry.scanCustomFonts(configDir);
-        this.config = SmootherFontConfig.load(configDir);
+        if (configSaver != null) {
+            this.configSaver = configSaver;
+            this.config = new SmootherFontConfig();
+        } else {
+            this.configSaver = cfg -> cfg.save(configDir);
+            this.config = SmootherFontConfig.load(configDir);
+        }
         loadActiveFaces();
     }
 
     public static synchronized void init(Path configDir) {
+        init(configDir, null);
+    }
+
+    public static synchronized void init(Path configDir, Consumer<SmootherFontConfig> configSaver) {
         if (instance == null) {
-            instance = new SmootherFontRuntime(configDir);
+            instance = new SmootherFontRuntime(configDir, configSaver);
             LOGGER.info("SmootherFont initialized with active font '{}'", instance.config.activeFontId);
         }
     }
@@ -72,7 +84,17 @@ public final class SmootherFontRuntime {
     }
 
     public void saveAndReload() {
-        config.save(configDir);
+        config.clamp();
+        configSaver.accept(config);
+        registry.scanCustomFonts(configDir);
+        loadActiveFaces();
+        if (reloadListener != null) {
+            reloadListener.run();
+        }
+    }
+
+    public synchronized void applyExternalConfig(SmootherFontConfig updated) {
+        this.config.copyFrom(updated);
         registry.scanCustomFonts(configDir);
         loadActiveFaces();
         if (reloadListener != null) {

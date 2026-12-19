@@ -4,7 +4,7 @@ SmootherFont ships with **8 open-license font families** bundled directly inside
 
 | # | ID | Display Name | Category | Description |
 |---|---|---|---|---|
-| 1 | `minecraft_smooth` | **Minecraft Smooth** | Sans-Serif | Smooth vector recreation of Minecraft's classic pixel font (based on Monocraft). |
+| 1 | `minecraft_smooth` | **Minecraft Smooth** | Sans-Serif | Smooth vector recreation of Minecraft's classic pixel font (based on Miracode, proportionalized for Minecraft UI, SIL OFL 1.1). |
 | 2 | `inter` | **Inter** | Sans-Serif | Clean geometric neo-grotesque sans-serif designed for crisp UI legibility (default). |
 | 3 | `open_sans` | **Open Sans** | Sans-Serif | Warm humanist sans-serif with open, friendly letterforms. |
 | 4 | `nunito` | **Nunito** | Rounded Sans | Well-balanced rounded sans-serif with soft terminals. |

@@ -6,7 +6,7 @@ license = "MIT"
 modId = "smootherfont"
 version = "${version}"
 displayName = "SmootherFont"
-logoFile = "assets/smootherfont/icon.png"
+${logoProperty} = "assets/smootherfont/icon.png"
 authors = "Casey"
 description = '''Smooth-scaling TrueType/Oversampled font rendering with 8 custom font families.'''
 

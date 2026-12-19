@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026.12.3
+
+- Updated **Minecraft Smooth** with a proportionalized, baseline-normalized smooth vector font based on Miracode (SIL OFL 1.1) and tuned vanilla-matched letter spacing.
+- Fixed bold text rendering hollow/outlined by estimating stem-proportional bold offsets and switching glyph uploads to straight-alpha white `RGBA` with a 1 px transparent-white border.
+- Moved settings into `config/smootherfont/` using each loader's standard config spec (`ModConfigSpec` with NeoForge's built-in config screen, `ForgeConfigSpec` on Forge, and `smootherfont-client.json` on Fabric) with automatic one-time migration from legacy `config/smootherfont.json`.
+- Fixed the NeoForge 26.x `logoFile` deprecation warning by using `iconFile` on 26.1.2–26.3 while keeping `logoFile` on 1.21.1.
+- Added a bold sample to the in-game settings preview bar.
+
 ## 2026.12.2
 
 - Fixed: the combined jars did not work on most Minecraft versions. There is now one jar for each mod loader and Minecraft version.

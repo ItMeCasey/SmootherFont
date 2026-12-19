@@ -159,6 +159,56 @@ public class TrueTypeFontFace implements AutoCloseable {
         }
     }
 
+    /**
+     * Estimates a Minecraft bold horizontal offset (in GUI pixels) proportional to the font's
+     * vertical stem width so double-drawn bold glyphs overlap solidly instead of rendering hollow.
+     */
+    public float estimateBoldOffset(float basePixelHeight) {
+        final float refOversample = 8.0f;
+        int probe = hasGlyph('H') ? 'H' : (hasGlyph('I') ? 'I' : (hasGlyph('l') ? 'l' : 0));
+        if (probe == 0) {
+            return 0.5f;
+        }
+        RasterizedGlyph glyph = rasterizeGlyph(probe, basePixelHeight * refOversample, false, 0, (byte) 0, 0.0f);
+        int w = glyph.width();
+        int h = glyph.height();
+        if (w <= 0 || h <= 0) {
+            return 0.5f;
+        }
+        byte[] pixels = glyph.pixels();
+        int y1 = Math.min(h - 1, Math.max(0, (int) (h * 0.30f)));
+        int y2 = Math.min(h - 1, Math.max(0, (int) (h * 0.70f)));
+        int run1 = measureFirstHorizontalRun(pixels, w, y1);
+        int run2 = measureFirstHorizontalRun(pixels, w, y2);
+        int minRun;
+        if (run1 > 0 && run2 > 0) {
+            minRun = Math.min(run1, run2);
+        } else {
+            minRun = Math.max(run1, run2);
+        }
+        if (minRun <= 0) {
+            return 0.5f;
+        }
+        float stemGuiPx = minRun / refOversample;
+        return Math.max(0.25f, Math.min(0.65f, stemGuiPx * 0.65f));
+    }
+
+    private static int measureFirstHorizontalRun(byte[] pixels, int width, int row) {
+        int offset = row * width;
+        int run = 0;
+        boolean inRun = false;
+        for (int x = 0; x < width; x++) {
+            int alpha = pixels[offset + x] & 0xFF;
+            if (alpha >= 128) {
+                inRun = true;
+                run++;
+            } else if (inRun) {
+                break;
+            }
+        }
+        return run;
+    }
+
     @Override
     public void close() {
         fontInfo.free();

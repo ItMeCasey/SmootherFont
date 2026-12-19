@@ -7,6 +7,7 @@ sourceSets {
         java.srcDirs(
             rootProject.file("shared/common/src/main/java"),
             rootProject.file("shared/forge/src/main/java"),
+            rootProject.file("shared/forge_26_x/src/main/java"),
             rootProject.file("shared/v26_2/src/main/java")
         )
         resources.srcDirs(

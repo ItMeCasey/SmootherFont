@@ -18,7 +18,10 @@ import java.nio.file.Path;
 public class SmootherFontConfig {
     private static final Logger LOGGER = LoggerFactory.getLogger("SmootherFont");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final String CONFIG_FILE_NAME = "smootherfont.json";
+    public static final String CONFIG_SUBDIR = "smootherfont";
+    public static final String CONFIG_FILE_NAME = "smootherfont-client.json";
+    public static final String LEGACY_FILE_NAME = "smootherfont.json";
+    public static final String TOML_RELATIVE_PATH = "smootherfont/smootherfont-client.toml";
 
     public enum RenderMode {
         SDF_SMOOTH("SDF Smooth"),
@@ -83,8 +86,44 @@ public class SmootherFontConfig {
         oversample = Math.max(2.0f, Math.min(8.0f, oversample));
     }
 
+    public static Path getConfigFile(Path configDir) {
+        return configDir.resolve(CONFIG_SUBDIR).resolve(CONFIG_FILE_NAME);
+    }
+
+    public static SmootherFontConfig readLegacyJson(Path legacyFile) {
+        if (!Files.exists(legacyFile)) {
+            return null;
+        }
+        try (Reader reader = Files.newBufferedReader(legacyFile, StandardCharsets.UTF_8)) {
+            SmootherFontConfig loaded = GSON.fromJson(reader, SmootherFontConfig.class);
+            if (loaded != null) {
+                loaded.clamp();
+                return loaded;
+            }
+        } catch (Exception e) {
+            LOGGER.warn("Failed to read legacy config {}: {}", legacyFile, e.getMessage());
+        }
+        return null;
+    }
+
     public static SmootherFontConfig load(Path configDir) {
-        Path file = configDir.resolve(CONFIG_FILE_NAME);
+        Path file = getConfigFile(configDir);
+        Path legacyFile = configDir.resolve(LEGACY_FILE_NAME);
+        if (!Files.exists(file) && Files.exists(legacyFile)) {
+            SmootherFontConfig migrated = readLegacyJson(legacyFile);
+            if (migrated != null) {
+                migrated.save(configDir);
+                try {
+                    Path migratedPath = legacyFile.resolveSibling(LEGACY_FILE_NAME + ".migrated");
+                    if (!Files.exists(migratedPath)) {
+                        Files.move(legacyFile, migratedPath);
+                    }
+                } catch (IOException e) {
+                    LOGGER.warn("Could not rename migrated config {}: {}", legacyFile, e.getMessage());
+                }
+                return migrated;
+            }
+        }
         if (Files.exists(file)) {
             try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
                 SmootherFontConfig loaded = GSON.fromJson(reader, SmootherFontConfig.class);
@@ -104,13 +143,33 @@ public class SmootherFontConfig {
     public void save(Path configDir) {
         clamp();
         try {
-            Files.createDirectories(configDir);
-            Path file = configDir.resolve(CONFIG_FILE_NAME);
+            Path folder = configDir.resolve(CONFIG_SUBDIR);
+            Files.createDirectories(folder);
+            Path file = folder.resolve(CONFIG_FILE_NAME);
             try (Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
                 GSON.toJson(this, writer);
             }
         } catch (IOException e) {
-            LOGGER.error("Failed to save smootherfont.json", e);
+            LOGGER.error("Failed to save {}", CONFIG_FILE_NAME, e);
         }
+    }
+
+    public void copyFrom(SmootherFontConfig other) {
+        if (other == null) {
+            return;
+        }
+        this.activeFontId = other.activeFontId;
+        this.fontScale = other.fontScale;
+        this.verticalOffset = other.verticalOffset;
+        this.renderMode = other.renderMode;
+        this.shadowStyle = other.shadowStyle;
+        this.shadowOpacity = other.shadowOpacity;
+        this.replaceDefault = other.replaceDefault;
+        this.replaceUniform = other.replaceUniform;
+        this.replaceAlt = other.replaceAlt;
+        this.smoothWorldText = other.smoothWorldText;
+        this.atlasSize = other.atlasSize;
+        this.oversample = other.oversample;
+        clamp();
     }
 }

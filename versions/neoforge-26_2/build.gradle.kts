@@ -23,8 +23,12 @@ sourceSets {
 
 tasks.processResources {
     inputs.property("version", project.version)
+    inputs.property("logoProperty", "iconFile")
     filesMatching("META-INF/neoforge.mods.toml") {
-        expand("version" to project.version)
+        expand(
+            "version" to project.version,
+            "logoProperty" to "iconFile"
+        )
     }
 }
 
